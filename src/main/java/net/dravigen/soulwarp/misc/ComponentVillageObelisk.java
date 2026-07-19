@@ -85,8 +85,9 @@ public class ComponentVillageObelisk extends ComponentVillage {
 			device.isDormant = true;
 			
 			for (int i = 0; i < 4; i++) {
-				int code = possibleCode.get(par2Random.nextInt(possibleCode.size() - 1));
-				possibleCode.remove(code);
+				int index = par2Random.nextInt(possibleCode.size() - 1);
+				int code = possibleCode.get(index);
+				possibleCode.remove(index);
 				
 				device.dormantCode[i] = code;
 			}
