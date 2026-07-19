@@ -1,0 +1,25 @@
+TODO:
+[X] add dormant waystone block (2 high)
+[X] add teleportation altar
+[X] add dormant waystone to villages
+[X] add dormant waystone recipe (stone brick, ender pearl, soul urn)
+[X] add teleportation altar recipe (stone brick, soul urn, glowstone)
+
+[X] implement saved waystone data on world data
+[X] implement manuscript based waystone code
+[X] implement manuscript code (every looted manuscript has
+   a random grec letter, manuscript from villager have
+   set letter
+[X] implement experience cost (1 lvl = 100 blocks)
+[] implement soul urn cost (need plan)
+[X] implement experience draining over time (1 lvl = 1 sec)
+[X] implement teleportation breaker (taking damage stop tp)
+[] implement altar overcharge (after every 10 tp, increase by 25% odd of spawning mobs)
+
+[X] add special particles during teleportation
+[X] add custom sound while teleporting (ghast, enchant ?)
+[X] add custom sound when teleported (enderman teleportation)
+
+[] figure out cross dimension teleportation (nether star ?)
+
+[] make side letter become golden depending if it contains a manuscript

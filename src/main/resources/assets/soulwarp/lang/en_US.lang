@@ -1,0 +1,25 @@
+item.obelisk.stone.name=Stone Obelisk
+item.obelisk.deepslate.name=Deepslate Obelisk
+item.obelisk.blackstone.name=Blackstone Obelisk
+item.obelisk.whitestone.name=Whitestone Obelisk
+item.obelisk.sandstone.name=Sandstone Obelisk
+item.obelisk.bricks.name=Brick Obelisk
+item.obelisk.nether_bricks.name=Nether Brick Obelisk
+item.warpAnchor.name=Warp Altar
+
+
+soulwarp.device.dormant.inactive=A combinaison of 4 character is needed to link 2 warping device
+soulwarp.device.dormant.active=This dormant Obelisk can be unlocked with the right combinaison of character
+soulwarp.device.duplicate=A warping device cannot host the same character twice
+soulwarp.device.duplicateAnchor=A Warp Altar is already linked to this combinaison
+soulwarp.device.noAnchor=Found no Warp Altar with this combinaison
+soulwarp.device.notEnoughExp=Not enough exp to perform a Soul Warp (%d / %d)
+soulwarp.device.tooFar=Stand closer to the device to perform a Soul Warp
+soulwarp.device.expCost=§n%d lvl§r is needed to perform the Soul Warp
+soulwarp.device.teleport=Warping...
+soulwarp.device.noCharacter=No character embedded on this side
+soulwarp.device.dormant=Enter the right combinaison to unlock this Obelisk
+
+soulwarp.obelisk.info=An Obelisk is a 3 high blocks pillar that allows you to warp to a Warp Altar, both need to be linked with the same combinaison on their sides using Ancient Manuscripts. Dormant Obelisk can be found in villages, those can only be used once unlocked by finding the right combinaison (Sneaking while looking at a side shows which character is embedded). Diamond tool is required to get it.
+soulwarp.warpAnchor.info=A Warp Altar is the block the player teleport to when warping using an Obelisk, both blocks need to be linked with the same combinaison on their sides using Ancient Manuscripts. Diamond tool is required to get it.
+soulwarp.manuscript.info=Manuscript are used to embed special character on the side of Warping Device like the Obelisk and Warp Altar, once used it will be consumed by the device, but can be retrieved by shift-clicking the block's side. You can also swap character by simply click with a manuscript an already embedded side and you will get back the manuscript previously used.

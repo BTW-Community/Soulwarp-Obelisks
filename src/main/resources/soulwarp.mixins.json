@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.dravigen.soulwarp.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "BTWPluginMx",
+    "EntityPlayerMx",
+    "EntityRendererMx",
+    "EntityVillagerMx",
+    "ItemEnchantedBookMx",
+    "LibrarianVillagerEntityMx",
+    "MerchantRecipeListMx",
+    "StructureVillagePiecesMx",
+    "WeightedRandomChestContentMx"
+  ],
+  "client": [
+    "EntityPlayerSPMx",
+    "FontRendererMx",
+    "GuiContainerCreativeMx",
+    "GuiIngameMx"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
