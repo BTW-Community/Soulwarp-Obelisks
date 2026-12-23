@@ -48,9 +48,10 @@ public abstract class GuiIngameMx {
 				WorldClient world = this.mc.theWorld;
 				Block block = Block.blocksList[world.getBlockId(x, y, z)];
 				
-				if (block instanceof ObeliskBlock ||
+				if (this.mc.thePlayer.getDistance(x, y, z) <= 5 &&
+						(block instanceof ObeliskBlock ||
 						block instanceof ObeliskInvBlock ||
-						block instanceof WarpAnchorBlock) {
+						block instanceof WarpAnchorBlock) ) {
 					if (block instanceof ObeliskInvBlock) {
 						y -= world.getBlockMetadata(x, y, z) == 0 ? 1 : 2;
 					}

@@ -10,7 +10,7 @@ item.warpAnchor.name=Warp Altar
 
 soulwarp.device.dormant.inactive=A combination of 4 characters is needed to link 2 warping devices
 soulwarp.device.dormant.active=This dormant Obelisk can be unlocked with the right combination of character
-soulwarp.device.duplicate=A warping device cannot host the same character twice
+soulwarp.device.duplicate=A warp code cannot have duplicate characters
 soulwarp.device.duplicateAnchor=A Warp Altar is already linked to this combination
 soulwarp.device.noAnchor=Found no Warp Altar with this combination
 soulwarp.device.tooFar=Stand closer to the device to warp

@@ -1,10 +1,7 @@
 package net.dravigen.soulwarp.render;
 
 import net.dravigen.soulwarp.tileEntity.WarpingDeviceTile;
-import net.minecraft.src.ResourceLocation;
-import net.minecraft.src.Tessellator;
-import net.minecraft.src.TileEntity;
-import net.minecraft.src.TileEntitySpecialRenderer;
+import net.minecraft.src.*;
 import org.lwjgl.opengl.GL11;
 
 import java.util.function.Function;
@@ -104,5 +101,34 @@ public class WarpAnchorRenderer extends TileEntitySpecialRenderer {
 		}
 		
 		GL11.glPopMatrix();
+		
+		if (device.bInterDimension) {
+			GL11.glPushMatrix();
+			float thickness = 0.0625f;
+			EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+			float v = player.ticksExisted / 40.0f + device.unique;
+			double yOff = (Math.cos(v) + 0.75) * 0.025f;
+			GL11.glTranslatef((float) x + 0.5f, (float) (y + 0.35 + 8 / 16.0 + yOff), (float) z + 0.5F);
+			
+			double dx = player.posX - (device.xCoord + 0.5);
+			double dz = player.posZ - (device.zCoord + 0.5);
+			
+			double angleXZ = Math.toDegrees(Math.atan2(dz, dx));
+			
+			GL11.glRotated(-angleXZ - 90, 0.0F, 1.0F, 0.0F);
+			
+			GL11.glRotated(90, 1.0F, 0.0F, 0.0F);
+			
+			GL11.glScalef(0.75f, 0.75f, 0.75f);
+			GL11.glTranslated(-0.5 + 1 / 32.0, -8 / 16.0, thickness / 2);
+			
+			this.bindTexture(new ResourceLocation("minecraft", "textures/items/ender_eye.png"));
+			
+			GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+			ItemRenderer.renderItemIn2D(tess, 1, 0, 0, 1, 16, 16, thickness);
+			
+			
+			GL11.glPopMatrix();
+		}
 	}
 }

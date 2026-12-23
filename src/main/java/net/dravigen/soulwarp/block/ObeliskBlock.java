@@ -70,9 +70,11 @@ public class ObeliskBlock extends BlockContainer {
 			if (!world.isRemote) {
 				if (deviceInfo != null && deviceInfo.bInterDimension) {
 					deviceInfo.bInterDimension = false;
+					device.bInterDimension = false;
+					
 					EntityItem itemEntity = new EntityItem(world,
 														   x + (iFacing == 5 ? 1.1 : iFacing == 3 || iFacing == 2 ? 0.5 : -0.1),
-														   y + 1.5,
+														   y + 1.5 - yOff,
 														   z + (iFacing == 3 ? 1.1 : iFacing == 5 || iFacing == 4 ? 0.5 : -0.1),
 														   new ItemStack(SWAdditions.dimensionalCore));
 					itemEntity.motionX = iFacing == 5 ? 0.1f : iFacing == 4 ? -0.1f : Math.random() * 0.1f - 0.05f;
@@ -81,20 +83,27 @@ public class ObeliskBlock extends BlockContainer {
 					itemEntity.delayBeforeCanPickup = 10;
 					
 					world.spawnEntityInWorld(itemEntity);
-					world.playSoundEffect(x, y + 1, z, BTWSounds.GEM_BREAK.sound(), 0.3f, 0.1f);
-					world.playSoundEffect(x, y + 1, z, "mob.wither.death", 0.5f, 3f);
+					world.playSoundEffect(x, y + 3 - yOff * 2, z, BTWSounds.GEM_BREAK.sound(), 0.3f, 0.1f);
+					world.playSoundEffect(x, y + 3 - yOff * 2, z, "mob.wither.death", 0.5f, 3f);
 				}
 				else if (device.code[sideMeta] != -1) {
 					dropEmbeddedManuscript(world, x, y - yOff, z, iFacing, device, sideMeta);
 					
 					device.code[sideMeta] = -1;
-					device.isActive = false;
-					SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
-							.removeDeviceAt(x, y, z, world.provider.dimensionId);
 					
-					Packet packet = device.getDescriptionPacket();
-					((EntityPlayerMP) player).playerNetServerHandler.sendPacket(packet);
+					if (device.isActive) {
+						device.isActive = false;
+						SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+								.removeDeviceAt(x, y, z, world.provider.dimensionId);
+						world.playSoundEffect(x, y + 1 - yOff, z, BTWSounds.SOUL_POSSESSION_COMPLETE.sound(), 1.0f, 1.5f);
+						world.playSoundEffect(x, y + 1 - yOff, z, BTWSounds.SOUL_SCREAM.sound(), 2.0f, 0.1f);
+						world.playSoundEffect(x, y + 1 - yOff, z, BTWSounds.GEM_BREAK.sound(), 2.0f, 0.5f);
+					
+					}
 				}
+				
+				Packet packet = device.getDescriptionPacket();
+				((EntityPlayerMP) player).playerNetServerHandler.sendPacket(packet);
 			}
 			
 			return true;
@@ -176,8 +185,7 @@ public class ObeliskBlock extends BlockContainer {
 			
 			if (sender != null) {
 				if (player.getDistance(x, y, z) > 5) {
-					player.sendChatToPlayer(ChatMessageComponent.createFromTranslationWithSubstitutions(
-							"soulwarp.device.tooFar"));
+					fail(world, x, y, z);
 					
 					return true;
 				}
@@ -216,17 +224,24 @@ public class ObeliskBlock extends BlockContainer {
 																   expCost);
 					}
 					else {
-						world.playSoundEffect(x, y, z, BTWSounds.BLOOD_WOOD_STEP.sound(), 2.0f, 0.1f);
-						world.playSoundEffect(x, y, z, BTWSounds.SQUID_DEATH.sound(), 1.0f, 0.1f);
-						world.playSoundEffect(x, y, z, BTWSounds.SOUL_SCREAM.sound(), 1f, 0.1f);
+						fail(world, x, y, z);
 					}
 					
 					return true;
+				}
+				else {
+					fail(world, x, y, z);
 				}
 			}
 		}
 		
 		return false;
+	}
+	
+	private static void fail(World world, int x, int y, int z) {
+		world.playSoundEffect(x, y, z, BTWSounds.BLOOD_WOOD_STEP.sound(), 1.0f, 0.1f);
+		world.playSoundEffect(x, y, z, BTWSounds.SQUID_DEATH.sound(), 0.5f, 0.1f);
+		world.playSoundEffect(x, y + 1, z, BTWSounds.WITCH_HURT.sound(), 0.25f, 0.1f);
 	}
 	
 	public static boolean handleAddDimensionPower(World world, int x, int y, int z, EntityPlayer player,
@@ -247,11 +262,18 @@ public class ObeliskBlock extends BlockContainer {
 					}
 					
 					deviceInfo.bInterDimension = true;
-					heldStack.stackSize--;
+					device.bInterDimension = true;
 					
-					world.playSoundEffect(x, y + 1, z, BTWSounds.GEM_PLACE.sound(), 0.3f, 0.1f);
-					world.playSoundEffect(x, y + 1, z, BTWSounds.GEM_BREAK.sound(), 0.3f, 0.2f);
-					world.playSoundEffect(x, y + 1, z, BTWSounds.VILLAGER_PRIEST_INFUSE.sound(), 3f, 1.75f);
+					if (!player.capabilities.isCreativeMode) {
+						heldStack.stackSize--;
+					}
+					
+					world.playSoundEffect(x, y + 3, z, BTWSounds.GEM_PLACE.sound(), 0.3f, 0.1f);
+					world.playSoundEffect(x, y + 3, z, BTWSounds.GEM_BREAK.sound(), 0.3f, 0.2f);
+					world.playSoundEffect(x, y + 3, z, BTWSounds.VILLAGER_PRIEST_INFUSE.sound(), 3f, 1.75f);
+					
+					Packet packet = device.getDescriptionPacket();
+					((EntityPlayerMP) player).playerNetServerHandler.sendPacket(packet);
 				}
 			}
 			
@@ -423,5 +445,66 @@ public class ObeliskBlock extends BlockContainer {
 	@Override
 	public boolean shouldSideBeRendered(IBlockAccess blockAccess, int x, int y, int z, int side) {
 		return false;
+	}
+	
+	@Override
+	public void randomDisplayTick(World world, int x, int y, int z, Random rand) {
+		if (world.getBlockTileEntity(x, y, z) instanceof ObeliskTileEntity device && device.isActive) {
+			if (rand.nextInt(40) == 0) {
+				world.playSound((double) x + 0.5,
+								(double) y + 0.5,
+								(double) z + 0.5,
+								"portal.portal",
+								0.35f,
+								rand.nextFloat() * 0.2f + 0.1f,
+								false);
+			}
+			
+			for (int var6 = 0; var6 < 4; ++var6) {
+				float v = (rand.nextFloat() * 1.5f) - 0.75f;
+				float v1 = (rand.nextFloat() * 3.0f) + 1.0f;
+				float v2 = (rand.nextFloat() * 1.5f) - 0.75f;
+				
+				double destX = (float)x + 0.5 + v;
+				double destY = (float)y - 0.75 + v1;
+				double destZ = (float)z + 0.5 + v2;
+
+				EntityFX particleEntity = new EntityReddustFX(world, destX, destY, destZ, 0f, 1, 1);
+				particleEntity.setRBGColorF(rand.nextFloat(), 0, 0);
+				
+				Minecraft.getMinecraft().effectRenderer.addEffect(particleEntity);
+			}
+			
+			if (device.bInterDimension) {
+				double yOff = (Math.cos(Minecraft.getMinecraft().thePlayer.ticksExisted / 40.0f + device.unique) - 1.25) * 0.1f;
+				
+				for (int var6 = 0; var6 < 2; ++var6) {
+					float v = (rand.nextFloat() * 1.5f) - 0.75f;
+					float v1 = (rand.nextFloat() * 0.5f) + 0.25f;
+					float v2 = (rand.nextFloat() * 1.5f) - 0.75f;
+					
+					double destX = (float) x + 0.5 + v;
+					double destY = (float) y + 3.5 + yOff + v1;
+					double destZ = (float) z + 0.5 + v2;
+					
+					double dx = -v * 0.9;
+					double dy = -v1;
+					double dz = -v2 * 0.9;
+					
+					EntityFX particleEntity = new EntityEnchantmentTableParticleFX(world,
+																				   destX,
+																				   destY,
+																				   destZ,
+																				   dx,
+																				   dy,
+																				   dz);
+					particleEntity.setRBGColorF(rand.nextFloat() * 0.25f + 0.5f,
+												rand.nextFloat() * 0.5f,
+												rand.nextFloat() * 0.25f + 0.5f);
+					
+					Minecraft.getMinecraft().effectRenderer.addEffect(particleEntity);
+				}
+			}
+		}
 	}
 }

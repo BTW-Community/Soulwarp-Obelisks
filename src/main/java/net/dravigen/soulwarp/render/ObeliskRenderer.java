@@ -1,10 +1,7 @@
 package net.dravigen.soulwarp.render;
 
 import net.dravigen.soulwarp.tileEntity.ObeliskTileEntity;
-import net.minecraft.src.ResourceLocation;
-import net.minecraft.src.Tessellator;
-import net.minecraft.src.TileEntity;
-import net.minecraft.src.TileEntitySpecialRenderer;
+import net.minecraft.src.*;
 import org.lwjgl.opengl.GL11;
 
 import java.util.function.Function;
@@ -96,5 +93,37 @@ public class ObeliskRenderer extends TileEntitySpecialRenderer {
 		}
 		
 		GL11.glPopMatrix();
+		
+		if (obelisk.bInterDimension) {
+			GL11.glPushMatrix();
+			float thickness = 0.0625f;
+			EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+			float v = player.ticksExisted / 40.0f + obelisk.unique;
+			
+			double yOff = (Math.cos(v) - 1.25) * 0.1f;
+			GL11.glTranslatef((float) x + 0.5f, (float) (y + 3F + 8 / 16.0 + yOff), (float) z + 0.5F);
+			
+			double dx = player.posX - (obelisk.xCoord + 0.5);
+			double dy = (player.posY + player.getEyeHeight() - 0.5) - (obelisk.yCoord + 3.0 + yOff);
+			double dz = player.posZ - (obelisk.zCoord + 0.5);
+			
+			double angleXZ = Math.toDegrees(Math.atan2(dz, dx));
+			double distXZ = Math.hypot(dx, dz);
+			double angleY = Math.toDegrees(Math.atan2(dy, distXZ));
+			
+			GL11.glRotated(-angleXZ - 90, 0.0F, 1.0F, 0.0F);
+			
+			GL11.glRotated(angleY, 1.0F, 0.0F, 0.0F);
+			
+			GL11.glTranslated(-0.5 + 1 / 32.0, -8 / 16.0, thickness / 2);
+			
+			this.bindTexture(new ResourceLocation("minecraft", "textures/items/ender_eye.png"));
+			
+			GL11.glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+			ItemRenderer.renderItemIn2D(tess, 1, 0, 0, 1, 16, 16, thickness);
+			
+			
+			GL11.glPopMatrix();
+		}
 	}
 }

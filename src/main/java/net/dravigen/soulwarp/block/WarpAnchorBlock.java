@@ -4,6 +4,7 @@ import btw.block.BTWBlocks;
 import btw.util.BTWSounds;
 import net.dravigen.soulwarp.SoulwarpAddon;
 import net.dravigen.soulwarp.api.SWWorldData;
+import net.dravigen.soulwarp.tileEntity.ObeliskTileEntity;
 import net.dravigen.soulwarp.tileEntity.WarpAnchorTileEntity;
 import net.dravigen.soulwarp.tileEntity.WarpingDeviceTile;
 import net.fabricmc.api.EnvType;
@@ -11,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.src.*;
 
 import java.util.Arrays;
+import java.util.Random;
 
 import static net.dravigen.soulwarp.block.ObeliskBlock.dropEmbeddedManuscript;
 
@@ -173,5 +175,31 @@ public class WarpAnchorBlock extends BlockContainer {
 	@Override
 	public boolean shouldSideBeRendered(IBlockAccess blockAccess, int x, int y, int z, int side) {
 		return false;
+	}
+	
+	@Override
+	public void randomDisplayTick(World world, int x, int y, int z, Random rand) {
+		if (world.getBlockTileEntity(x, y, z) instanceof WarpingDeviceTile device && device.isActive) {
+			if (device.bInterDimension) {
+				float v = (rand.nextFloat() * 1.5f) - 0.75f;
+				float v1 = (rand.nextFloat() * 0.5f) + 0.25f;
+				float v2 = (rand.nextFloat() * 1.5f) - 0.75f;
+				
+				double destX = (float) x + 0.5 + v;
+				double destY = (float) y + 0.8 + v1;
+				double destZ = (float) z + 0.5 + v2;
+				
+				double dx = -v * 0.9;
+				double dy = -v1;
+				double dz = -v2 * 0.9;
+				
+				EntityFX particleEntity = new EntityEnchantmentTableParticleFX(world, destX, destY, destZ, dx, dy, dz);
+				particleEntity.setRBGColorF(rand.nextFloat() * 0.25f + 0.5f,
+											rand.nextFloat() * 0.5f,
+											rand.nextFloat() * 0.25f + 0.5f);
+				
+				Minecraft.getMinecraft().effectRenderer.addEffect(particleEntity);
+			}
+		}
 	}
 }
