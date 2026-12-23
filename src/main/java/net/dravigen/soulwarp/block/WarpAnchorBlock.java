@@ -81,7 +81,9 @@ public class WarpAnchorBlock extends BlockContainer {
 									  0.9f + world.rand.nextFloat() * 0.1f);
 			}
 			else {
-				player.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("soulwarp.device.duplicate"));
+				world.playSoundEffect(x, y, z, BTWSounds.BLOOD_WOOD_STEP.sound(), 1.0f, 0.1f);
+				world.playSoundEffect(x, y, z, BTWSounds.SQUID_DEATH.sound(), 0.5f, 0.1f);
+				world.playSoundEffect(x, y, z, BTWSounds.WITCH_HURT.sound(), 0.25f, 0.1f);
 			}
 			
 			

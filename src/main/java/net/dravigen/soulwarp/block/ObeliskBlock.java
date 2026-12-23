@@ -117,39 +117,43 @@ public class ObeliskBlock extends BlockContainer {
 		if (sideMeta >= 0 &&
 				(heldStack != null && heldStack.getItem() == Item.enchantedBook) &&
 				device.code[sideMeta] != heldStack.getItemDamage()) {
-			if (!world.isRemote && Arrays.stream(device.code).noneMatch(value -> value == heldStack.getItemDamage())) {
-				dropEmbeddedManuscript(world, x, y, z, iFacing, device, sideMeta);
-				
-				int prevCode = device.code[sideMeta];
-				device.code[sideMeta] = heldStack.getItemDamage();
-				
-				if (device.isActive &&
-						SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
-								.getDevice(x, y, z, world.provider.dimensionId) != null) {
-					SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
-							.updateDevice(x, y, z, device.code, world.provider.dimensionId);
-				}
-				else if (Arrays.stream(device.code).noneMatch(value -> value == -1)) {
-					SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
-							.addDevice(x, y, z, false, device.code, world.provider.dimensionId);
-					device.isActive = true;
-					device.isDormant = false;
+			if (!world.isRemote) {
+				if (Arrays.stream(device.code).noneMatch(value -> value == heldStack.getItemDamage())) {
+					dropEmbeddedManuscript(world, x, y, z, iFacing, device, sideMeta);
 					
-					if (prevCode == -1) {
-						world.playSoundEffect(x, y + 1, z, BTWSounds.SOUL_SCREAM.sound(), 1f, 0.1f);
-						world.playSoundEffect(x, y + 1, z, BTWSounds.VILLAGER_PRIEST_INFUSE.sound(), 1f, 0.1f);
-						world.playSoundEffect(x, y + 1, z, BTWSounds.SOUL_SAND_STEP.sound(), 2f, 0.1f);
+					int prevCode = device.code[sideMeta];
+					device.code[sideMeta] = heldStack.getItemDamage();
+					
+					if (device.isActive &&
+							SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+									.getDevice(x, y, z, world.provider.dimensionId) != null) {
+						SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+								.updateDevice(x, y, z, device.code, world.provider.dimensionId);
 					}
+					else if (Arrays.stream(device.code).noneMatch(value -> value == -1)) {
+						SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+								.addDevice(x, y, z, false, device.code, world.provider.dimensionId);
+						device.isActive = true;
+						device.isDormant = false;
+						
+						if (prevCode == -1) {
+							world.playSoundEffect(x, y + 1, z, BTWSounds.SOUL_SCREAM.sound(), 1f, 0.1f);
+							world.playSoundEffect(x, y + 1, z, BTWSounds.VILLAGER_PRIEST_INFUSE.sound(), 1f, 0.1f);
+							world.playSoundEffect(x, y + 1, z, BTWSounds.SOUL_SAND_STEP.sound(), 2f, 0.1f);
+						}
+					}
+					
+					heldStack.stackSize--;
+					world.playSoundEffect(x,
+										  y + 1,
+										  z,
+										  BTWSounds.ITEM_FRAME_ITEM_ADD.sound(),
+										  0.5f,
+										  0.9f + world.rand.nextFloat() * 0.1f);
 				}
-				
-				heldStack.stackSize--;
-				world.playSoundEffect(x,
-									  y + 1,
-									  z,
-									  BTWSounds.ITEM_FRAME_ITEM_ADD.sound(),
-									  0.5f,
-									  0.9f + world.rand.nextFloat() * 0.1f);
-				
+				else {
+					fail(world, x, y + 1, z);
+				}
 			}
 			
 			if (!world.isRemote) {
@@ -185,7 +189,7 @@ public class ObeliskBlock extends BlockContainer {
 			
 			if (sender != null) {
 				if (player.getDistance(x, y, z) > 5) {
-					fail(world, x, y, z);
+					fail(world, x, y + 1, z);
 					
 					return true;
 				}
@@ -224,13 +228,13 @@ public class ObeliskBlock extends BlockContainer {
 																   expCost);
 					}
 					else {
-						fail(world, x, y, z);
+						fail(world, x, y + 1, z);
 					}
 					
 					return true;
 				}
 				else {
-					fail(world, x, y, z);
+					fail(world, x, y + 1, z);
 				}
 			}
 		}
@@ -241,7 +245,7 @@ public class ObeliskBlock extends BlockContainer {
 	private static void fail(World world, int x, int y, int z) {
 		world.playSoundEffect(x, y, z, BTWSounds.BLOOD_WOOD_STEP.sound(), 1.0f, 0.1f);
 		world.playSoundEffect(x, y, z, BTWSounds.SQUID_DEATH.sound(), 0.5f, 0.1f);
-		world.playSoundEffect(x, y + 1, z, BTWSounds.WITCH_HURT.sound(), 0.25f, 0.1f);
+		world.playSoundEffect(x, y, z, BTWSounds.WITCH_HURT.sound(), 0.25f, 0.1f);
 	}
 	
 	public static boolean handleAddDimensionPower(World world, int x, int y, int z, EntityPlayer player,
