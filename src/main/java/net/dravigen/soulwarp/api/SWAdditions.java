@@ -6,6 +6,7 @@ import btw.item.BTWItems;
 import net.dravigen.soulwarp.block.ObeliskBlock;
 import net.dravigen.soulwarp.block.ObeliskInvBlock;
 import net.dravigen.soulwarp.block.WarpAnchorBlock;
+import net.dravigen.soulwarp.item.DimensionalCore;
 import net.dravigen.soulwarp.item.ObeliskItem;
 import net.dravigen.soulwarp.item.WarpAnchorItem;
 import net.dravigen.soulwarp.render.ObeliskRenderer;
@@ -23,20 +24,26 @@ public class SWAdditions {
 	
 	public static Item obeliskItem;
 	public static Item warpAnchorItem;
+	public static Item dimensionalCore;
 	
-	public static String[] types = {"stone", "deepslate", "blackstone"};//, "whitestone", "sandstone", "brick", "nether_brick"};
+	public static String[] types = {
+			"stone",
+			"deepslate",
+			"blackstone"
+	};//, "whitestone", "sandstone", "brick", "nether_brick"};
 	
 	public static void registerBlocksAndItems() {
 		int i = 3500;
 		obelisk = new ObeliskBlock(i, types);
-		obeliskItem = new ObeliskItem(i - 256, types);
-		i++;
-		invObelisk = new ObeliskInvBlock(i).hideFromEMI();
+		obeliskItem = new ObeliskItem(i++ - 256, types);
+		
+		invObelisk = new ObeliskInvBlock(i++).hideFromEMI();
 		initBlockItem(invObelisk.blockID);
-		i++;
-		warpAnchor = new WarpAnchorBlock(i);
+		
+		warpAnchor = new WarpAnchorBlock(i++);
 		warpAnchorItem = new WarpAnchorItem(warpAnchor.blockID - 256);
-		i++;
+		
+		dimensionalCore = new DimensionalCore(i++);
 	}
 	
 	public static void registerRecipes() {
@@ -57,14 +64,10 @@ public class SWAdditions {
 					" XX ",
 					" OO ",
 					"NUUN",
-					Character.valueOf('X'),
-					blockType[0],
-					Character.valueOf('O'),
-					BTWItems.soulUrn,
-					Character.valueOf('N'),
-					blockType[1],
-					Character.valueOf('U'),
-					Item.enderPearl
+					'X', blockType[0],
+					'O', BTWItems.soulUrn,
+					'N', blockType[1],
+					'U', Item.enderPearl
 			});
 		}
 		
@@ -72,17 +75,21 @@ public class SWAdditions {
 				" X ",
 				"UOU",
 				"VNV",
-				Character.valueOf('V'),
-				new ItemStack(Block.blockGold),
-				Character.valueOf('X'),
-				new ItemStack(BTWBlocks.stoneSlab),
-				Character.valueOf('O'),
-				BTWItems.soulUrn,
-				Character.valueOf('N'),
-				new ItemStack(Block.stoneBrick),
-				Character.valueOf('U'),
-				Item.enderPearl
+				'V', new ItemStack(Block.blockGold),
+				'X', new ItemStack(BTWBlocks.stoneSlab),
+				'O', BTWItems.soulUrn,
+				'N', new ItemStack(Block.stoneBrick),
+				'U', Item.enderPearl
 		});
+		
+		RecipeManager.addRecipe(new ItemStack(dimensionalCore), new Object[]{
+				"VXV",
+				"XOX",
+				"VXV",
+				'V', BTWItems.soulforgedSteelIngot,
+				'X', Item.eyeOfEnder,
+				'O', Item.netherStar,
+				});
 	}
 	
 	public static void registerMappings() {

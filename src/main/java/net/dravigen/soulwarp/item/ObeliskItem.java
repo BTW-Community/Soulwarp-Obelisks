@@ -114,7 +114,7 @@ public class ObeliskItem extends Item {
 					
 					if (itemStack.stackTagCompound != null && itemStack.stackTagCompound.hasKey("dormantCode")) {
 						TileEntity tile = world.getBlockTileEntity(targetPos.x, targetPos.y, targetPos.z);
-
+						
 						if (tile instanceof WarpingDeviceTile device) {
 							device.isDormant = true;
 							device.dormantCode = itemStack.stackTagCompound.getIntArray("dormantCode");

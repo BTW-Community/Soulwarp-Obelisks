@@ -6,22 +6,39 @@ import net.dravigen.soulwarp.api.SWAdditions;
 import net.dravigen.soulwarp.tileEntity.WarpingDeviceTile;
 import net.minecraft.src.*;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
 public class ComponentVillageObelisk extends ComponentVillage {
 	
-	public ComponentVillageObelisk() {}
-	
-	public ComponentVillageObelisk(ComponentVillageStartPiece par1ComponentVillageStartPiece, int par2, Random par3Random, StructureBoundingBox par4StructureBoundingBox, int par5) {
+	public ComponentVillageObelisk(ComponentVillageStartPiece par1ComponentVillageStartPiece, int par2,
+			Random par3Random, StructureBoundingBox par4StructureBoundingBox, int par5) {
 		super(par1ComponentVillageStartPiece, par2);
 		this.coordBaseMode = par5;
 		this.boundingBox = par4StructureBoundingBox;
 	}
 	
 	
-	public static ComponentVillageObelisk func_74900_a(ComponentVillageStartPiece par0ComponentVillageStartPiece, List par1List, Random par2Random, int par3, int par4, int par5, int par6, int par7) {
-		StructureBoundingBox var8 = StructureBoundingBox.getComponentToAddBoundingBox(par3, par4, par5, 0, 0, 0, 4, 3, 4, par6);
-		return ComponentVillageObelisk.canVillageGoDeeper(var8) && StructureComponent.findIntersecting(par1List, var8) == null ? new ComponentVillageObelisk(par0ComponentVillageStartPiece, par7, par2Random, var8, par6) : null;
+	public static ComponentVillageObelisk func_74900_a(ComponentVillageStartPiece par0ComponentVillageStartPiece,
+			List par1List, Random par2Random, int par3, int par4, int par5, int par6, int par7) {
+		StructureBoundingBox var8 = StructureBoundingBox.getComponentToAddBoundingBox(par3,
+																					  par4,
+																					  par5,
+																					  0,
+																					  0,
+																					  0,
+																					  4,
+																					  3,
+																					  4,
+																					  par6);
+		return ComponentVillageObelisk.canVillageGoDeeper(var8) &&
+					   StructureComponent.findIntersecting(par1List, var8) == null ? new ComponentVillageObelisk(
+				par0ComponentVillageStartPiece,
+				par7,
+				par2Random,
+				var8,
+				par6) : null;
 	}
 	
 	@Override
@@ -44,16 +61,64 @@ public class ComponentVillageObelisk extends ComponentVillage {
 		setBlock(world, 0, 0, 0, -1, 4, par3StructureBoundingBox);
 		setBlock(world, 0, 0, 4, -1, 4, par3StructureBoundingBox);
 		
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 3), 2, -1, 0, par3StructureBoundingBox);
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 0), 0, -1, 2, par3StructureBoundingBox);
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 2), 2, -1, 4, par3StructureBoundingBox);
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 1), 4, -1, 2, par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 3),
+				 2,
+				 -1,
+				 0,
+				 par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 0),
+				 0,
+				 -1,
+				 2,
+				 par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 2),
+				 2,
+				 -1,
+				 4,
+				 par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 1),
+				 4,
+				 -1,
+				 2,
+				 par3StructureBoundingBox);
 		
 		fillBlocks(world, Block.stoneSingleSlab.blockID, 0, 1, 3, 1, 3, 3, 3, par3StructureBoundingBox);
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 3), 2, 3, 1, par3StructureBoundingBox);
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 0), 1, 3, 2, par3StructureBoundingBox);
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 2), 2, 3, 3, par3StructureBoundingBox);
-		setBlock(world, Block.stairsCobblestone.blockID, this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 1), 3, 3, 2, par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 3),
+				 2,
+				 3,
+				 1,
+				 par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 0),
+				 1,
+				 3,
+				 2,
+				 par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 2),
+				 2,
+				 3,
+				 3,
+				 par3StructureBoundingBox);
+		setBlock(world,
+				 Block.stairsCobblestone.blockID,
+				 this.getMetadataWithOffset(Block.stairsCobblestone.blockID, 1),
+				 3,
+				 3,
+				 2,
+				 par3StructureBoundingBox);
 		setBlock(world, BTWBlocks.cobblestoneSlab.blockID, 8, 2, 3, 2, par3StructureBoundingBox);
 		
 		fillBlocks(world, Block.cobblestoneWall.blockID, 0, 1, 0, 1, 1, 2, 1, par3StructureBoundingBox);
@@ -96,11 +161,13 @@ public class ComponentVillageObelisk extends ComponentVillage {
 		return true;
 	}
 	
-	private void fillBlocks(World par1World, int id, int meta, int minX, int minY, int minZ, int maxX, int maxY, int maxZ, StructureBoundingBox par3StructureBoundingBox) {
+	private void fillBlocks(World par1World, int id, int meta, int minX, int minY, int minZ, int maxX, int maxY,
+			int maxZ, StructureBoundingBox par3StructureBoundingBox) {
 		this.fillWithBlocks(par1World, par3StructureBoundingBox, minX, minY, minZ, maxX, maxY, maxZ, id, meta, false);
 	}
 	
-	private void setBlock(World par1World, int id, int meta, int x, int y, int z, StructureBoundingBox par3StructureBoundingBox) {
+	private void setBlock(World par1World, int id, int meta, int x, int y, int z,
+			StructureBoundingBox par3StructureBoundingBox) {
 		this.placeBlockAtCurrentPosition(par1World, id, meta, x, y, z, par3StructureBoundingBox);
 	}
 }

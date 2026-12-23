@@ -26,7 +26,10 @@ public abstract class ItemEnchantedBookMx extends Item implements IManuscriptCod
 	@Inject(method = "addInformation", at = @At("TAIL"))
 	private void addInformation(ItemStack stack, EntityPlayer player, List infoList, boolean bAdvamcedToolTips,
 			CallbackInfo ci) {
-		infoList.add(SoulwarpAddon.specialKey + SoulwarpAddon.letterCodes.get(stack.getItemDamage() > SoulwarpAddon.letterCodes.size() ? 0 : stack.getItemDamage()));
+		infoList.add(SoulwarpAddon.specialKey +
+							 SoulwarpAddon.letterCodes.get(stack.getItemDamage() > SoulwarpAddon.letterCodes.size()
+														   ? 0
+														   : stack.getItemDamage()));
 	}
 	
 	@Override

@@ -19,31 +19,27 @@ public class WarpDeviceInfoList {
 		this.loadFromNBT(tagList);
 	}
 	
-	public void removeDeviceAt(int x, int y, int z) {
+	public void removeDeviceAt(int x, int y, int z, int dimID) {
 		Iterator<WarpDeviceInfo> tempIterator = this.warpDeviceInfos.iterator();
 		
 		while (tempIterator.hasNext()) {
 			WarpDeviceInfo device = tempIterator.next();
 			
-			if (device.posX != x || device.posZ != z || device.posY != y) continue;
+			if (device.posX != x || device.posZ != z || device.posY != y || device.dimensionID != dimID) continue;
 			
 			tempIterator.remove();
 			return;
 		}
 	}
 	
-	public void addDevice(int x, int y, int z, boolean bReceiver) {
-		this.addDevice(x, y, z, bReceiver, new int[3]);
-	}
-	
-	public void addDevice(int x, int y, int z, boolean bReceiver, int[] code) {
-		WarpDeviceInfo device = new WarpDeviceInfo(x, y, z, bReceiver, code);
+	public void addDevice(int x, int y, int z, boolean bReceiver, int[] code, int dimensionID) {
+		WarpDeviceInfo device = new WarpDeviceInfo(x, y, z, bReceiver, code, dimensionID);
 		this.warpDeviceInfos.add(device);
 	}
 	
-	public WarpDeviceInfo getDevice(int x, int y, int z) {
+	public WarpDeviceInfo getDevice(int x, int y, int z, int dimensionID) {
 		for (WarpDeviceInfo device : this.warpDeviceInfos) {
-			if (device.posX != x || device.posZ != z || device.posY != y) continue;
+			if (device.posX != x || device.posZ != z || device.posY != y || device.dimensionID != dimensionID) continue;
 			
 			return device;
 		}
@@ -51,9 +47,9 @@ public class WarpDeviceInfoList {
 		return null;
 	}
 	
-	public void updateDevice(int x, int y, int z, int[] codes) {
+	public void updateDevice(int x, int y, int z, int[] codes, int dimensionID) {
 		for (WarpDeviceInfo device : this.warpDeviceInfos) {
-			if (device.posX != x || device.posZ != z || device.posY != y) continue;
+			if (device.posX != x || device.posZ != z || device.posY != y || device.dimensionID != dimensionID) continue;
 			
 			device.code = codes;
 			return;
@@ -82,13 +78,20 @@ public class WarpDeviceInfoList {
 		return tagList;
 	}
 	
-	public WarpDeviceInfo findDestination(int[] code) {
-		for (WarpDeviceInfo device : this.warpDeviceInfos) {
-			if (device.bReceiver && Arrays.toString(device.code).equals(Arrays.toString(code))) {
-				return device;
+	public WarpDeviceInfo findDestination(int[] code, int dimensionID, boolean bInterDimension) {
+		for (WarpDeviceInfo receiver : this.warpDeviceInfos) {
+			if (receiver.bReceiver &&
+					(receiver.dimensionID == dimensionID && !bInterDimension ||
+							receiver.bInterDimension && bInterDimension) &&
+					Arrays.toString(receiver.code).equals(Arrays.toString(code))) {
+				return receiver;
 			}
 		}
 		
 		return null;
+	}
+	
+	public WarpDeviceInfo findDestination(WarpDeviceInfo sender) {
+		return this.findDestination(sender.code, sender.dimensionID, sender.bInterDimension);
 	}
 }

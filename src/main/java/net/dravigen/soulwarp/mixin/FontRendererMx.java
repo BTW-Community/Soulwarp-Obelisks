@@ -18,7 +18,7 @@ public abstract class FontRendererMx {
 		if (string.contains(SoulwarpAddon.specialKey)) {
 			cir.setReturnValue(Minecraft.getMinecraft().standardGalacticFontRenderer.drawString(string.replace(
 					SoulwarpAddon.specialKey,
-					""), par2, par3, par4));
+					""), par2, par3, par4, par5));
 		}
 	}
 }

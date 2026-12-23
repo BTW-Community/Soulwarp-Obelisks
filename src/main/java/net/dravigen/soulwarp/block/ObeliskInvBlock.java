@@ -96,12 +96,12 @@ public class ObeliskInvBlock extends Block {
 	public void onBlockHarvested(World world, int x, int y, int z, int meta, EntityPlayer player) {
 		int yOff = getYOff(meta);
 		
-		if (player.getHeldItem() != null &&
-				!player.capabilities.isCreativeMode &&
+		if ((player.getHeldItem() != null || player.capabilities.isCreativeMode) &&
 				isObeliskBase(world, x, y - yOff, z)) {
 			Block block = getBlock(world, x, y - yOff, z);
 			
-			if (player.getHeldItem().canHarvestBlock(world, block, x, y - yOff, z)) {
+			if (player.capabilities.isCreativeMode ||
+					player.getHeldItem().canHarvestBlock(world, block, x, y - yOff, z)) {
 				block.onBlockHarvested(world, x, y - yOff, z, world.getBlockMetadata(x, y - yOff, z), player);
 			}
 		}

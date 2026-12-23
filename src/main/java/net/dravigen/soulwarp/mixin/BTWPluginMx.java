@@ -1,11 +1,9 @@
 package net.dravigen.soulwarp.mixin;
 
-import api.inventory.InventoryUtils;
 import emi.dev.emi.emi.api.EmiRegistry;
 import emi.dev.emi.emi.api.plugin.BTWPlugin;
 import net.dravigen.soulwarp.SoulwarpAddon;
 import net.dravigen.soulwarp.api.SWAdditions;
-import net.minecraft.src.Block;
 import net.minecraft.src.Item;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

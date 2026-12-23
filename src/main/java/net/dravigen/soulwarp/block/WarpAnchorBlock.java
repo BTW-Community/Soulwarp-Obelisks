@@ -2,8 +2,8 @@ package net.dravigen.soulwarp.block;
 
 import btw.block.BTWBlocks;
 import btw.util.BTWSounds;
+import net.dravigen.soulwarp.SoulwarpAddon;
 import net.dravigen.soulwarp.api.SWWorldData;
-import net.dravigen.soulwarp.tileEntity.ObeliskTileEntity;
 import net.dravigen.soulwarp.tileEntity.WarpAnchorTileEntity;
 import net.dravigen.soulwarp.tileEntity.WarpingDeviceTile;
 import net.fabricmc.api.EnvType;
@@ -15,8 +15,10 @@ import java.util.Arrays;
 import static net.dravigen.soulwarp.block.ObeliskBlock.dropEmbeddedManuscript;
 
 public class WarpAnchorBlock extends BlockContainer {
+	long cooldown = 0;
 	@Environment(value = EnvType.CLIENT)
 	private Icon[] icons;
+	
 	public WarpAnchorBlock(int par1) {
 		super(par1, Material.rock);
 		this.setHardness(25.0F);
@@ -37,66 +39,57 @@ public class WarpAnchorBlock extends BlockContainer {
 				int[] temp = device.code.clone();
 				temp[sideMeta] = heldStack.getItemDamage();
 				
-				if (world.getData(SWWorldData.WARP_DEVICES_LIST).findDestination(temp) != null) {
-					if (!world.isRemote) player.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey(
-								"soulwarp.device.duplicateAnchor"));
+				if (SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+						.findDestination(temp, world.provider.dimensionId, false) != null) {
+					player.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey(
+							"soulwarp.device.duplicateAnchor"));
 					
 					return true;
 				}
 				
 				dropEmbeddedManuscript(world, x, y - 1, z, iFacing, device, sideMeta);
 				
-				if (!world.isRemote) {
-					int prevCode = device.code[sideMeta];
-					device.code[sideMeta] = heldStack.getItemDamage();
-					
-					if (device.isActive && world.getData(SWWorldData.WARP_DEVICES_LIST).getDevice(x, y, z) != null) {
-						world.getData(SWWorldData.WARP_DEVICES_LIST).updateDevice(x, y, z, device.code);
-					}
-					else if (Arrays.stream(device.code).noneMatch(value -> value == -1)) {
-						world.getData(SWWorldData.WARP_DEVICES_LIST).addDevice(x, y, z, true, device.code);
-						device.isActive = true;
-						
-						if (prevCode == -1) {
-							world.playSoundAtEntity(player, BTWSounds.SOUL_SCREAM.sound(), 1f, 0.1f);
-							world.playSoundAtEntity(player, BTWSounds.SOUL_SPREAD.sound(), 0.25f, 0.1f);
-							world.playSoundAtEntity(player, "mob.wither.spawn", 0.6f, 0.1f);
-						}
-					}
-					
-					heldStack.stackSize--;
+				int prevCode = device.code[sideMeta];
+				device.code[sideMeta] = heldStack.getItemDamage();
+				
+				if (device.isActive &&
+						SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+								.getDevice(x, y, z, world.provider.dimensionId) != null) {
+					SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+							.updateDevice(x, y, z, device.code, world.provider.dimensionId);
 				}
-				else {
-					world.playSound(x,
-									y + 1,
-									z,
-									BTWSounds.ITEM_FRAME_ITEM_ADD.sound(),
-									0.5f,
-									0.9f + world.rand.nextFloat() * 0.1f);
+				else if (Arrays.stream(device.code).noneMatch(value -> value == -1)) {
+					SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+							.addDevice(x, y, z, true, device.code, world.provider.dimensionId);
+					device.isActive = true;
+					
+					if (prevCode == -1) {
+						world.playSoundEffect(x, y, z, BTWSounds.SOUL_SCREAM.sound(), 1f, 0.1f);
+						world.playSoundEffect(x, y, z, BTWSounds.VILLAGER_PRIEST_INFUSE.sound(), 1f, 0.1f);
+						world.playSoundEffect(x, y, z, BTWSounds.SOUL_SAND_STEP.sound(), 2f, 0.1f);
+					}
 				}
+				
+				heldStack.stackSize--;
+				world.playSoundEffect(x,
+									  y + 1,
+									  z,
+									  BTWSounds.ITEM_FRAME_ITEM_ADD.sound(),
+									  0.5f,
+									  0.9f + world.rand.nextFloat() * 0.1f);
 			}
 			else {
-				if (!world.isRemote) player.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("soulwarp.device.duplicate"));
+				player.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("soulwarp.device.duplicate"));
 			}
 			
-			if (!world.isRemote) {
-				Packet packet = device.getDescriptionPacket();
-				((EntityPlayerMP) player).playerNetServerHandler.sendPacket(packet);
-			}
+			
+			Packet packet = device.getDescriptionPacket();
+			((EntityPlayerMP) player).playerNetServerHandler.sendPacket(packet);
 			
 			return true;
 		}
-		return false;
-	}
-	
-	@Override
-	public void onBlockHarvested(World world, int x, int y, int z, int meta,
-			EntityPlayer player) {
-		TileEntity tile = world.getBlockTileEntity(x, y, z);
 		
-		if (tile instanceof WarpingDeviceTile device) {
-			ObeliskBlock.dropAllManuscripts(world, x, y, z, player, device);
-		}
+		return false;
 	}
 	
 	@Override
@@ -108,12 +101,22 @@ public class WarpAnchorBlock extends BlockContainer {
 	public void breakBlock(World world, int i, int j, int k, int l, int m) {
 		super.breakBlock(world, i, j, k, l, m);
 		
-		world.getData(SWWorldData.WARP_DEVICES_LIST).removeDeviceAt(i, j, k);
+		if (world instanceof WorldServer) {
+			SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST).removeDeviceAt(i, j, k, world.provider.dimensionId);
+		}
 	}
 	
+	@Override
+	public Icon getBlockTexture(IBlockAccess world, int x, int y, int z, int iFacing) {
+		WarpingDeviceTile device = (WarpingDeviceTile) world.getBlockTileEntity(x, y, z);
+		
+		return this.icons[device.isActive ? 1 : 0];
+	}
 	
-	
-	long cooldown = 0;
+	@Override
+	public boolean isOpaqueCube() {
+		return false;
+	}
 	
 	@Override
 	public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int iFacing, float fXClick,
@@ -125,12 +128,14 @@ public class WarpAnchorBlock extends BlockContainer {
 		
 		cooldown = System.currentTimeMillis();
 		
-		if (te instanceof WarpAnchorTileEntity device) {
+		if (te instanceof WarpAnchorTileEntity device && !world.isRemote) {
 			int sideMeta = iFacing - 2;
 			
 			if (ObeliskBlock.handleRemoveCode(world, x, y, z, player, iFacing, device, sideMeta, 1)) return true;
 			
 			if (handleAddCode(world, x, y, z, player, iFacing, device, sideMeta, heldStack)) return true;
+			
+			if (ObeliskBlock.handleAddDimensionPower(world, x, y, z, player, device, heldStack)) return true;
 		}
 		
 		return true;
@@ -139,6 +144,15 @@ public class WarpAnchorBlock extends BlockContainer {
 	@Override
 	public int getMobilityFlag() {
 		return 2;
+	}
+	
+	@Override
+	public void onBlockHarvested(World world, int x, int y, int z, int meta, EntityPlayer player) {
+		TileEntity tile = world.getBlockTileEntity(x, y, z);
+		
+		if (tile instanceof WarpingDeviceTile device && !world.isRemote) {
+			ObeliskBlock.dropAllManuscripts(world, x, y, z, device);
+		}
 	}
 	
 	@Override
@@ -152,24 +166,12 @@ public class WarpAnchorBlock extends BlockContainer {
 	}
 	
 	@Override
-	public Icon getBlockTexture(IBlockAccess world, int x, int y, int z, int iFacing) {
-		WarpingDeviceTile device = (WarpingDeviceTile) world.getBlockTileEntity(x, y, z);
-		
-		return this.icons[device.isActive ? 1 : 0];
-	}
-	
-	@Override
 	public int getHarvestToolLevel(IBlockAccess blockAccess, int i, int j, int k) {
 		return 3;
 	}
 	
 	@Override
 	public boolean shouldSideBeRendered(IBlockAccess blockAccess, int x, int y, int z, int side) {
-		return false;
-	}
-	
-	@Override
-	public boolean isOpaqueCube() {
 		return false;
 	}
 }

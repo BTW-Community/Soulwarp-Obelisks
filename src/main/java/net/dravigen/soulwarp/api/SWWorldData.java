@@ -11,8 +11,7 @@ public class SWWorldData {
 			.defaultSupplier(WarpDeviceInfoList::new)
 			.readNBT(tag -> new WarpDeviceInfoList(tag.getTagList(WARP_DEVICES_NAME)))
 			.writeNBT((tag, pointList) -> tag.setTag(WARP_DEVICES_NAME, pointList.saveToNBT()))
-			.world()
-			.filename("FCWorldData")
+			.global()
 			.sync()
 			.build();
 	

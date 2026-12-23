@@ -20,7 +20,7 @@ public class StructureVillagePiecesMx {
 	}
 	
 	@Redirect(method = "getStructureVillageWeightedPieceList", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", ordinal = 0))
-	private static <E>boolean addStructureToList(List arrayList, E e, Random random, int i) {
+	private static <E> boolean addStructureToList(List arrayList, E e, Random random, int i) {
 		arrayList.add(new StructureVillagePieceWeight(ComponentVillageObelisk.class, 8, 1));
 		
 		return arrayList.add(e);
@@ -34,13 +34,13 @@ public class StructureVillagePiecesMx {
 		ComponentVillage componentVillage;
 		if (clazz == ComponentVillageObelisk.class) {
 			componentVillage = ComponentVillageObelisk.func_74900_a(componentVillageStartPiece,
-																		  list,
-																		  random,
-																		  i,
-																		  j,
-																		  k,
-																		  l,
-																		  m);
+																	list,
+																	random,
+																	i,
+																	j,
+																	k,
+																	l,
+																	m);
 			cir.setReturnValue(componentVillage);
 		}
 	}
