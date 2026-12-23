@@ -65,16 +65,36 @@ public class ObeliskBlock extends BlockContainer {
 	public static boolean handleRemoveCode(World world, int x, int y, int z, EntityPlayer player, int iFacing,
 			WarpingDeviceTile device, int sideMeta, int yOff) {
 		if (player.isSneaking() && sideMeta >= 0) {
-			if (!world.isRemote && device.code[sideMeta] != -1) {
-				dropEmbeddedManuscript(world, x, y - yOff, z, iFacing, device, sideMeta);
-				
-				device.code[sideMeta] = -1;
-				device.isActive = false;
-				SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
-						.removeDeviceAt(x, y, z, world.provider.dimensionId);
-				
-				Packet packet = device.getDescriptionPacket();
-				((EntityPlayerMP) player).playerNetServerHandler.sendPacket(packet);
+			WarpDeviceInfo deviceInfo = SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+					.getDevice(x, y, z, world.provider.dimensionId);
+			if (!world.isRemote) {
+				if (deviceInfo != null && deviceInfo.bInterDimension) {
+					deviceInfo.bInterDimension = false;
+					EntityItem itemEntity = new EntityItem(world,
+														   x + (iFacing == 5 ? 1.1 : iFacing == 3 || iFacing == 2 ? 0.5 : -0.1),
+														   y + 1.5,
+														   z + (iFacing == 3 ? 1.1 : iFacing == 5 || iFacing == 4 ? 0.5 : -0.1),
+														   new ItemStack(SWAdditions.dimensionalCore));
+					itemEntity.motionX = iFacing == 5 ? 0.1f : iFacing == 4 ? -0.1f : Math.random() * 0.1f - 0.05f;
+					itemEntity.motionY = 0.2f;
+					itemEntity.motionZ = iFacing == 3 ? 0.1f : iFacing == 2 ? -0.1f : Math.random() * 0.1f - 0.05f;
+					itemEntity.delayBeforeCanPickup = 10;
+					
+					world.spawnEntityInWorld(itemEntity);
+					world.playSoundEffect(x, y + 1, z, BTWSounds.GEM_BREAK.sound(), 0.3f, 0.1f);
+					world.playSoundEffect(x, y + 1, z, "mob.wither.death", 0.5f, 3f);
+				}
+				else if (device.code[sideMeta] != -1) {
+					dropEmbeddedManuscript(world, x, y - yOff, z, iFacing, device, sideMeta);
+					
+					device.code[sideMeta] = -1;
+					device.isActive = false;
+					SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+							.removeDeviceAt(x, y, z, world.provider.dimensionId);
+					
+					Packet packet = device.getDescriptionPacket();
+					((EntityPlayerMP) player).playerNetServerHandler.sendPacket(packet);
+				}
 			}
 			
 			return true;
@@ -182,9 +202,9 @@ public class ObeliskBlock extends BlockContainer {
 						expCost = 0;
 					}
 					
-					if (player.experienceLevel >= expCost &&
+					if (player.experienceLevel >= expCost && (!sender.bInterDimension ||
 							InventoryUtils.countItemsInInventory(player.inventory, BTWItems.soulUrn.itemID, 0) >=
-									SoulwarpAddon.dimensionTravelUrnCost) {
+									SoulwarpAddon.dimensionTravelUrnCost)) {
 						((ITeleportingEntity) player).sw_$teleport(receiver.dimensionID,
 																   sender.bInterDimension,
 																   x,
@@ -227,9 +247,11 @@ public class ObeliskBlock extends BlockContainer {
 					}
 					
 					deviceInfo.bInterDimension = true;
+					heldStack.stackSize--;
 					
 					world.playSoundEffect(x, y + 1, z, BTWSounds.GEM_PLACE.sound(), 0.3f, 0.1f);
 					world.playSoundEffect(x, y + 1, z, BTWSounds.GEM_BREAK.sound(), 0.3f, 0.2f);
+					world.playSoundEffect(x, y + 1, z, BTWSounds.VILLAGER_PRIEST_INFUSE.sound(), 3f, 1.75f);
 				}
 			}
 			

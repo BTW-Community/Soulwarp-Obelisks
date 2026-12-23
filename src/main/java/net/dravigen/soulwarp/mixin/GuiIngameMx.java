@@ -105,12 +105,12 @@ public abstract class GuiIngameMx {
 									}
 								}
 								else {
-									text.append(I18n.getStringParams("soulwarp.device.noAnchor"));
+									text.append(I18n.getString("soulwarp.device.noAnchor"));
 								}
 							}
 						}
 						else if (device.isDormant) {
-							text.append(I18n.getStringParams("soulwarp.device.dormant"));
+							text.append(I18n.getString("soulwarp.device.dormant"));
 						}
 					}
 					

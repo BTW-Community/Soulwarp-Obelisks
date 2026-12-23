@@ -15,6 +15,10 @@ public class WarpDeviceInfoPacketHandler extends CustomEntityPacketHandler {
 	public void handleCustomPacket(Packet250CustomPayload packet, EntityPlayer player) {
 		NBTTagCompound tag = CompressedStreamTools.readCompressed(new ByteArrayInputStream(packet.data));
 		
+		if (tag.hasKey("empty")) {
+			SoulwarpAddon.receiverInfo = null;
+		}
+		
 		if (!tag.getBoolean("bReceiver")) {
 			SoulwarpAddon.senderInfo = new WarpDeviceInfo(tag);
 		}

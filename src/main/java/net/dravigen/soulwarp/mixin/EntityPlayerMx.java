@@ -97,7 +97,6 @@ public abstract class EntityPlayerMx extends EntityLivingBase implements ITelepo
 														 lookVector.zCoord * 5);
 			MovingObjectPosition mop = worldObj.mouseOverRayTrace(playerEyePosition, endVector);
 			
-			
 			if (mop != null) {
 				int x = mop.blockX;
 				int y = mop.blockY;
@@ -117,42 +116,55 @@ public abstract class EntityPlayerMx extends EntityLivingBase implements ITelepo
 					if (device != null &&
 							(block instanceof ObeliskBlock || block instanceof ObeliskInvBlock) &&
 							device.isActive) {
-						WarpDeviceInfo deviceInfo = SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+						WarpDeviceInfo senderInfo = SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
 								.getDevice(x, y, z, worldObj.provider.dimensionId);
 						
-						if (deviceInfo != null) {
-							WarpDeviceInfo destInfo = SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
-									.findDestination(deviceInfo);
-							
-							NBTTagCompound sendTag = new NBTTagCompound();
-							NBTTagCompound receiveTag = new NBTTagCompound();
-							
-							deviceInfo.writeToNBT(sendTag);
-							sendTag.setBoolean("bReceiver", false);
-							
-							destInfo.writeToNBT(receiveTag);
-							receiveTag.setBoolean("bReceiver", true);
-							
-							for (int i = 0; i < 2; i++) {
+						if (senderInfo != null) {
+							try {
+								NBTTagCompound sendTag = new NBTTagCompound();
+								senderInfo.writeToNBT(sendTag);
+								sendTag.setBoolean("bReceiver", false);
+								
 								ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
 								
-								try {
-									try (DataOutputStream dataOutputStream = new DataOutputStream(new GZIPOutputStream(
-											byteArrayOutputStream))) {
-										if (i == 0) {
-											CompressedStreamTools.write(sendTag, dataOutputStream);
-										}
-										else {
-											CompressedStreamTools.write(receiveTag, dataOutputStream);
-										}
-									}
-								} catch (IOException e) {
-									throw new RuntimeException(e);
+								try (DataOutputStream dataOutputStream = new DataOutputStream(new GZIPOutputStream(
+										byteArrayOutputStream))) {
+									CompressedStreamTools.write(sendTag, dataOutputStream);
 								}
 								
 								Packet250CustomPayload packet = new Packet250CustomPayload(SoulwarpAddon.warpDeviceInfoChannel,
 																						   byteArrayOutputStream.toByteArray());
 								playerMP.playerNetServerHandler.sendPacket(packet);
+							} catch (IOException e) {
+								throw new RuntimeException(e);
+							}
+							
+							try {
+								WarpDeviceInfo destInfo = SoulwarpAddon.getData(SWWorldData.WARP_DEVICES_LIST)
+										.findDestination(senderInfo);
+
+								ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+								
+								NBTTagCompound receiveTag = new NBTTagCompound();
+								
+								if (destInfo != null) {
+									destInfo.writeToNBT(receiveTag);
+									receiveTag.setBoolean("bReceiver", true);
+								}
+								else {
+									receiveTag.setBoolean("empty", true);
+								}
+								
+								try (DataOutputStream dataOutputStream = new DataOutputStream(new GZIPOutputStream(
+										byteArrayOutputStream))) {
+									CompressedStreamTools.write(receiveTag, dataOutputStream);
+								}
+								
+								Packet250CustomPayload packet = new Packet250CustomPayload(SoulwarpAddon.warpDeviceInfoChannel,
+																						   byteArrayOutputStream.toByteArray());
+								playerMP.playerNetServerHandler.sendPacket(packet);
+							} catch (IOException e) {
+								throw new RuntimeException(e);
 							}
 						}
 					}

@@ -22,3 +22,6 @@ TODO:
 [X] figure out cross dimension teleportation (nether star ?)
 
 [X] make side letter become golden depending if it contains a manuscript
+
+[] implement dimensional core rendering on the warping devices
+[] implement particles effect around active devices
